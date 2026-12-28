@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Danh Sách Sách (A - Z)</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
+    <title>Kho Ebook & Movie (A - Z)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -12,19 +12,36 @@
 <body>
 
     <div class="container">
-        <h2>Kho Sách Sưu Tầm (Sắp xếp A &rarr; Z)</h2>
-        
-        <div class="search-container">
-            <input type="text" id="searchBox" placeholder="Nhập tên sách hoặc tác giả để tìm nhanh..." onkeyup="filterBooks()">
+        <h2 class="header-row">
+            <span id="pageHeading">Kho Sưu Tầm (Sắp xếp A &rarr; Z)</span>
+            <button type="button" id="themeToggleBtn" class="toolbar-btn">🌙 Tối</button>
+        </h2>
+
+        <!-- Thanh chuyển đổi Ebook / Movie -->
+        <div class="tab-wrapper" role="tablist" aria-label="Chọn danh mục">
+            <button type="button" class="tab-btn active" data-tab="book" role="tab" aria-selected="true">📚 Ebook</button>
+            <button type="button" class="tab-btn" data-tab="movie" role="tab" aria-selected="false">🎬 Movie</button>
         </div>
 
-        <!-- Vùng hiển thị các cột sách -->
-        <div class="book-grid" id="bookGrid"></div>
+        <div class="search-container">
+            <input type="text" id="searchBox" placeholder="Nhập tên sách hoặc tác giả để tìm nhanh..." onkeyup="filterItems()">
+        </div>
 
-        <!-- Vùng phân trang -->
-        <div class="pagination" id="pagination"></div>
+        <!-- Thanh lọc theo chữ cái -->
+        <div class="letter-bar" id="letterBar" aria-label="Lọc theo chữ cái"></div>
+
+        <!-- Vùng hiển thị danh sách 2 cột -->
+        <div class="item-grid" id="itemGrid"></div>
+
+        <!-- Vùng phân trang dạng wrapper -->
+        <div class="pagination-wrapper" id="paginationWrapper">
+            <div class="pagination" id="pagination"></div>
+            <div class="result-meta" id="resultMeta"></div>
+        </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="book.js"></script>
+    <script src="movie.js"></script>
+    <script src="main.js"></script>
 </body>
 </html>
