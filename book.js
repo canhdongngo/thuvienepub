@@ -103,4 +103,6 @@ Ta Làm Cá Mặn Ở Thế Giới Quỷ Dị - Khinh Vân Đạm | https://vuot
 Bách Nhật Phục Ma - Nam Sơn Cựu Tàng | https://vuotnhanh.com/Sf0j
 Thính Lôi: Mười Năm Tôi Ở Tổ Án Quỷ 091 - Bàng Hiểu Phong | https://vuotnhanh.com/QH14
 Mao Sơn Tróc Quỷ Nhân | https://vuotnhanh.com/CM9l
+Những Đứa Con Của Tàn Tích – Adrian Tchaikovsky | https://vuotnhanh.com/h6DW
+Những Đứa Con Của Ký Ức – Adrian Tchaikovsky | https://vuotnhanh.com/DkCR
 `;
