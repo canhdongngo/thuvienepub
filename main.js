@@ -3,9 +3,13 @@ function parseRawList(rawData) {
     return (rawData || '')
         .trim()
         .split('\n')
-        .filter(line => line.trim() !== '')
+        .map(line => line.trim())
+        .filter(Boolean)
         .map(line => {
-            const [rawName = '', rawLink = ''] = line.split('|').map(item => item.trim());
+            const pipeIndex = line.indexOf('|');
+            const rawName = (pipeIndex >= 0 ? line.slice(0, pipeIndex) : line).trim();
+            const rawLink = (pipeIndex >= 0 ? line.slice(pipeIndex + 1) : '').trim();
+
             const separatorMatch = rawName.match(/\s[-–—]\s/);
             let title = rawName;
             let subtitle = '';
@@ -24,6 +28,16 @@ function parseRawList(rawData) {
             };
         })
         .sort((a, b) => a.fullName.localeCompare(b.fullName, 'vi', { sensitivity: 'base' }));
+}
+
+function isSafeExternalUrl(url) {
+    if (!url || url === '#') return false;
+    try {
+        const parsed = new URL(url, window.location.origin);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+        return false;
+    }
 }
 
 const datasets = {
@@ -71,6 +85,7 @@ let activeTab = 'book';
 let activeLetter = 'ALL';
 let filteredItems = [...datasets.book.items];
 let currentPage = 1;
+let searchDebounceTimer = null;
 
 // 4. DOM Elements
 const gridElement = document.getElementById('itemGrid');
@@ -86,10 +101,17 @@ const tabButtons = document.querySelectorAll('.tab-btn');
 function applyTheme(theme) {
     const isDark = theme === 'dark';
     document.body.classList.toggle('dark-mode', isDark);
+
     if (themeToggleBtn) {
         themeToggleBtn.textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
         themeToggleBtn.setAttribute('aria-pressed', String(isDark));
     }
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#111827' : '#007bff');
+    }
+
     try {
         localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
     } catch {
@@ -104,13 +126,14 @@ function initTheme() {
             applyTheme(nextTheme);
         });
     }
-    const savedTheme = (() => {
-        try {
-            return localStorage.getItem(STORAGE_KEYS.theme);
-        } catch {
-            return null;
-        }
-    })();
+
+    let savedTheme = null;
+    try {
+        savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+    } catch {
+        savedTheme = null;
+    }
+
     applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
 }
 
@@ -119,7 +142,7 @@ function initTabs() {
     tabButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             const targetTab = btn.dataset.tab;
-            if (!targetTab || targetTab === activeTab) return;
+            if (!targetTab || !datasets[targetTab] || targetTab === activeTab) return;
 
             activeTab = targetTab;
             tabButtons.forEach(b => {
@@ -132,9 +155,12 @@ function initTabs() {
                 searchBox.value = '';
                 searchBox.placeholder = datasets[activeTab].placeholder;
             }
+
             activeLetter = 'ALL';
             letterBarElement?.querySelectorAll('.letter-btn').forEach(el => {
-                el.classList.toggle('active', el.dataset.letter === 'ALL');
+                const isAll = el.dataset.letter === 'ALL';
+                el.classList.toggle('active', isAll);
+                el.setAttribute('aria-pressed', String(isAll));
             });
 
             applyFilters();
@@ -144,28 +170,35 @@ function initTabs() {
 
 // 7. Thanh lọc chữ cái
 function createLetterButton(value, label) {
+    const isActive = value === activeLetter;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `letter-btn ${value === activeLetter ? 'active' : ''}`;
+    btn.className = `letter-btn ${isActive ? 'active' : ''}`;
     btn.dataset.letter = value;
     btn.textContent = label;
+    btn.setAttribute('aria-pressed', String(isActive));
+
     btn.addEventListener('click', () => {
         activeLetter = value;
         letterBarElement?.querySelectorAll('.letter-btn').forEach(el => {
-            el.classList.toggle('active', el.dataset.letter === activeLetter);
+            const match = el.dataset.letter === activeLetter;
+            el.classList.toggle('active', match);
+            el.setAttribute('aria-pressed', String(match));
         });
         applyFilters();
     });
+
     return btn;
 }
 
 function initLetterBar() {
     if (!letterBarElement) return;
-    letterBarElement.innerHTML = '';
-    letterBarElement.appendChild(createLetterButton('ALL', 'Tất cả'));
+    const fragment = document.createDocumentFragment();
+    fragment.appendChild(createLetterButton('ALL', 'Tất cả'));
     ['#', ...ALPHABET].forEach(letter => {
-        letterBarElement.appendChild(createLetterButton(letter, letter));
+        fragment.appendChild(createLetterButton(letter, letter));
     });
+    letterBarElement.replaceChildren(fragment);
 }
 
 // 8. Render từng dòng item
@@ -181,8 +214,8 @@ function createItemRow(item, overallIndex) {
     const titleSpan = document.createElement('span');
     titleSpan.className = 'item-title';
     titleSpan.title = item.fullName;
-
     titleSpan.appendChild(document.createTextNode(item.title));
+
     if (item.subtitle) {
         const subSpan = document.createElement('span');
         subSpan.className = 'item-subtitle';
@@ -191,13 +224,14 @@ function createItemRow(item, overallIndex) {
     }
     itemDiv.appendChild(titleSpan);
 
-    if (item.link && item.link !== '#') {
+    if (isSafeExternalUrl(item.link)) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'download-btn';
         btn.textContent = 'Tải Xuống';
         btn.addEventListener('click', () => {
-            window.open(item.link, '_blank', 'noopener,noreferrer');
+            const win = window.open(item.link, '_blank', 'noopener,noreferrer');
+            if (win) win.opener = null;
         });
         itemDiv.appendChild(btn);
     } else {
@@ -229,9 +263,14 @@ function getPageItems(totalPages, current) {
 }
 
 function renderPagination() {
-    paginationElement.innerHTML = '';
+    if (!paginationElement) return;
     const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
-    if (totalPages <= 1) return;
+    if (totalPages <= 1) {
+        paginationElement.replaceChildren();
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
 
     const goToPage = (page) => {
         currentPage = page;
@@ -243,24 +282,27 @@ function renderPagination() {
     prevBtn.className = 'page-btn';
     prevBtn.textContent = '«';
     prevBtn.disabled = currentPage === 1;
+    prevBtn.setAttribute('aria-label', 'Trang trước');
     prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
-    paginationElement.appendChild(prevBtn);
+    fragment.appendChild(prevBtn);
 
     getPageItems(totalPages, currentPage).forEach(item => {
         if (item === '...') {
             const dots = document.createElement('span');
             dots.className = 'page-ellipsis';
             dots.textContent = '…';
-            paginationElement.appendChild(dots);
+            fragment.appendChild(dots);
             return;
         }
 
+        const isCurrent = item === currentPage;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `page-btn ${item === currentPage ? 'active' : ''}`;
+        btn.className = `page-btn ${isCurrent ? 'active' : ''}`;
         btn.textContent = String(item);
+        if (isCurrent) btn.setAttribute('aria-current', 'page');
         btn.addEventListener('click', () => goToPage(item));
-        paginationElement.appendChild(btn);
+        fragment.appendChild(btn);
     });
 
     const nextBtn = document.createElement('button');
@@ -268,14 +310,17 @@ function renderPagination() {
     nextBtn.className = 'page-btn';
     nextBtn.textContent = '»';
     nextBtn.disabled = currentPage === totalPages;
+    nextBtn.setAttribute('aria-label', 'Trang sau');
     nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
-    paginationElement.appendChild(nextBtn);
+    fragment.appendChild(nextBtn);
+
+    paginationElement.replaceChildren(fragment);
 }
 
 function renderPage(page = 1, shouldScroll = false) {
-    gridElement.innerHTML = '';
-    const currentConfig = datasets[activeTab];
+    if (!gridElement) return;
 
+    const currentConfig = datasets[activeTab];
     const total = filteredItems.length;
     const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
     currentPage = Math.min(Math.max(1, page), totalPages);
@@ -294,14 +339,18 @@ function renderPage(page = 1, shouldScroll = false) {
     }
 
     if (pageItems.length === 0) {
-        gridElement.innerHTML = `<div class="empty-state">${currentConfig.emptyText}</div>`;
-        paginationElement.innerHTML = '';
-        if (paginationWrapper) paginationWrapper.classList.add('is-empty');
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'empty-state';
+        emptyDiv.textContent = currentConfig.emptyText;
+        gridElement.replaceChildren(emptyDiv);
+        paginationElement?.replaceChildren();
+        paginationWrapper?.classList.add('is-empty');
         return;
     }
 
-    if (paginationWrapper) paginationWrapper.classList.remove('is-empty');
+    paginationWrapper?.classList.remove('is-empty');
 
+    const gridFragment = document.createDocumentFragment();
     for (let colIdx = 0; colIdx < COLUMNS_PER_PAGE; colIdx++) {
         const colStart = colIdx * ITEMS_PER_COLUMN;
         const colItems = pageItems.slice(colStart, colStart + ITEMS_PER_COLUMN);
@@ -315,9 +364,10 @@ function renderPage(page = 1, shouldScroll = false) {
             colDiv.appendChild(createItemRow(item, overallIndex));
         });
 
-        gridElement.appendChild(colDiv);
+        gridFragment.appendChild(colDiv);
     }
 
+    gridElement.replaceChildren(gridFragment);
     renderPagination();
 
     if (shouldScroll) {
@@ -340,11 +390,78 @@ function applyFilters() {
 }
 
 function filterItems() {
-    applyFilters();
+    window.clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = window.setTimeout(applyFilters, 120);
 }
 
-// Khởi chạy
-initTheme();
-initTabs();
-initLetterBar();
-renderPage(currentPage, false);
+// 10. Hạn chế click chuột phải và tổ hợp phím Ctrl/Cmd + U (tự reload nếu vi phạm)
+(function initContentProtection() {
+    let isReloading = false;
+
+    const handleViolation = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isReloading) return false;
+        isReloading = true;
+        window.location.reload();
+        return false;
+    };
+
+    document.addEventListener('contextmenu', handleViolation, { capture: true });
+
+    document.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && key === 'u') {
+            handleViolation(e);
+        }
+    }, { capture: true });
+})();
+
+// 11. Modal Tuyên bố miễn trừ trách nhiệm
+function initDisclaimerModal() {
+    const modal = document.getElementById('disclaimerModal');
+    const openBtn = document.getElementById('openDisclaimerBtn');
+    const closeBtn = document.getElementById('closeDisclaimerBtn');
+    const acceptBtn = document.getElementById('acceptDisclaimerBtn');
+    const backdrop = modal?.querySelector('[data-close-modal]');
+
+    if (!modal || !openBtn) return;
+
+    const openModal = () => {
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        acceptBtn?.focus();
+    };
+
+    const closeModal = () => {
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        openBtn.focus();
+    };
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    acceptBtn?.addEventListener('click', closeModal);
+    backdrop?.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.hidden) {
+            closeModal();
+        }
+    });
+}
+
+// 12. Khởi chạy
+function initApp() {
+    if (searchBox) {
+        searchBox.placeholder = datasets[activeTab].placeholder;
+        searchBox.addEventListener('input', filterItems);
+    }
+    initTheme();
+    initTabs();
+    initLetterBar();
+    initDisclaimerModal();
+    renderPage(currentPage, false);
+}
+
+initApp();
