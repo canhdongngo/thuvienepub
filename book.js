@@ -102,4 +102,5 @@ Mao Sơn Cấm Kỵ Lục - Bỉ Ngạn Phù Đồ | https://vuotnhanh.com/NP3t
 Ta Làm Cá Mặn Ở Thế Giới Quỷ Dị - Khinh Vân Đạm | https://vuotnhanh.com/qZKZ
 Bách Nhật Phục Ma - Nam Sơn Cựu Tàng | https://vuotnhanh.com/Sf0j
 Thính Lôi: Mười Năm Tôi Ở Tổ Án Quỷ 091 - Bàng Hiểu Phong | https://vuotnhanh.com/QH14
+Mao Sơn Tróc Quỷ Nhân | https://vuotnhanh.com/CM9l
 `;
