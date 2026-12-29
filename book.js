@@ -105,4 +105,5 @@ Thính Lôi: Mười Năm Tôi Ở Tổ Án Quỷ 091 - Bàng Hiểu Phong | htt
 Mao Sơn Tróc Quỷ Nhân | https://vuotnhanh.com/CM9l
 Những Đứa Con Của Tàn Tích – Adrian Tchaikovsky | https://vuotnhanh.com/h6DW
 Những Đứa Con Của Ký Ức – Adrian Tchaikovsky | https://vuotnhanh.com/DkCR
+Tam Đồ Chí - Thôi Tẩu Triện | https://vuotnhanh.com/cixs
 `;
