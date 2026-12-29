@@ -106,4 +106,6 @@ Mao Sơn Tróc Quỷ Nhân | https://vuotnhanh.com/CM9l
 Những Đứa Con Của Tàn Tích – Adrian Tchaikovsky | https://vuotnhanh.com/h6DW
 Những Đứa Con Của Ký Ức – Adrian Tchaikovsky | https://vuotnhanh.com/DkCR
 Tam Đồ Chí - Thôi Tẩu Triện | https://vuotnhanh.com/cixs
+Cục Cải Tạo Tam Giới - Nhất Mộng Hoàng Lương | https://vuotnhanh.com/HGcw
+Hồ Sơ Tâm Lý Tội Phạm - Full - Cương Tuyết Ấn & Phiêu | https://vuotnhanh.com/0NYR
 `;
