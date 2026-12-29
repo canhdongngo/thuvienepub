@@ -346,6 +346,153 @@ h2.header-row {
     user-select: none;
 }
 
+/* Footer & Nút miễn trừ trách nhiệm */
+.site-footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+    text-align: center;
+}
+
+.footer-note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-author);
+}
+
+.disclaimer-link {
+    background: none;
+    border: none;
+    padding: 0 2px;
+    margin-left: 4px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.disclaimer-link:hover {
+    color: var(--accent-hover);
+}
+
+/* Modal Miễn trừ trách nhiệm */
+.shelf-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.shelf-modal[hidden] {
+    display: none;
+}
+
+.shelf-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(2px);
+}
+
+.shelf-modal__dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 580px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.shelf-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+}
+
+.shelf-modal__header h3 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+}
+
+.shelf-modal__close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--text-author);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.shelf-modal__close:hover {
+    color: var(--text-main);
+    background-color: var(--border);
+}
+
+.shelf-modal__body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-main);
+}
+
+.shelf-modal__body p {
+    margin: 0 0 10px;
+}
+
+.shelf-modal__contact {
+    padding: 10px 12px;
+    background-color: var(--bg-subtle);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    margin-bottom: 0 !important;
+}
+
+.shelf-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+}
+
+.shelf-modal__btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--accent);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.shelf-modal__btn:hover {
+    background-color: var(--accent-hover);
+}
+
 @media (max-width: 900px) {
     .container {
         padding: 18px;
