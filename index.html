@@ -3,7 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kho Ebook & Movie (A - Z)</title>
+    <title>Kho Ebook &amp; Movie (A - Z)</title>
+
+    <!-- Meta SEO -->
+    <meta name="description" content="Kho sưu tầm Ebook và Movie được sắp xếp theo bảng chữ cái A-Z, hỗ trợ tìm kiếm nhanh và lọc theo chữ cái.">
+    <meta name="keywords" content="ebook, sách điện tử, movie, phim, kho sưu tầm, tải sách, tải phim">
+    <meta name="author" content="Kho Sưu Tầm">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#007bff">
+
+    <!-- Meta Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Kho Ebook &amp; Movie (A - Z)">
+    <meta property="og:description" content="Kho sưu tầm Ebook và Movie được sắp xếp theo bảng chữ cái A-Z, hỗ trợ tìm kiếm nhanh và lọc theo chữ cái.">
+    <meta property="og:locale" content="vi_VN">
+
+    <!-- Meta bảo mật -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +34,7 @@
     <div class="container">
         <h2 class="header-row">
             <span id="pageHeading">Kho Sưu Tầm (Sắp xếp A &rarr; Z)</span>
-            <button type="button" id="themeToggleBtn" class="toolbar-btn">🌙 Tối</button>
+            <button type="button" id="themeToggleBtn" class="toolbar-btn" aria-pressed="false">🌙 Tối</button>
         </h2>
 
         <!-- Thanh chuyển đổi Ebook / Movie -->
@@ -24,7 +44,7 @@
         </div>
 
         <div class="search-container">
-            <input type="text" id="searchBox" placeholder="Nhập tên sách hoặc tác giả để tìm nhanh..." onkeyup="filterItems()">
+            <input type="text" id="searchBox" placeholder="Nhập tên sách hoặc tác giả để tìm nhanh..." autocomplete="off">
         </div>
 
         <!-- Thanh lọc theo chữ cái -->
@@ -37,6 +57,37 @@
         <div class="pagination-wrapper" id="paginationWrapper">
             <div class="pagination" id="pagination"></div>
             <div class="result-meta" id="resultMeta"></div>
+        </div>
+
+        <!-- Footer & Nút mở Tuyên bố miễn trừ trách nhiệm -->
+        <footer class="site-footer">
+            <p class="footer-note">
+                Toàn bộ nội dung được tổng hợp, sưu tầm từ nhiều nguồn trên Internet nhằm mục đích chia sẻ và lưu trữ cá nhân.
+                <button type="button" id="openDisclaimerBtn" class="disclaimer-link">Tuyên bố miễn trừ trách nhiệm &amp; Bản quyền (DMCA)</button>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Modal Tuyên bố miễn trừ trách nhiệm -->
+    <div id="disclaimerModal" class="shelf-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle" hidden>
+        <div class="shelf-modal__backdrop" data-close-modal></div>
+        <div class="shelf-modal__dialog">
+            <div class="shelf-modal__header">
+                <h3 id="disclaimerTitle">Tuyên Bố Miễn Trừ Trách Nhiệm &amp; Bản Quyền</h3>
+                <button type="button" id="closeDisclaimerBtn" class="shelf-modal__close" aria-label="Đóng">&times;</button>
+            </div>
+            <div class="shelf-modal__body">
+                <p><strong>1. Nguồn gốc nội dung:</strong> Trang web chỉ đóng vai trò tổng hợp và lưu trữ liên kết tham khảo từ nhiều nguồn công khai trên Internet; không trực tiếp sản xuất, số hóa hay lưu trữ tệp gốc trên máy chủ.</p>
+                <p><strong>2. Bản quyền &amp; Sở hữu trí tuệ:</strong> Mọi bản quyền liên quan đến tác phẩm (tên sách, nội dung, phim ảnh, hình ảnh...) thuộc về tác giả, nhà xuất bản, đơn vị sản xuất và chủ sở hữu hợp pháp tương ứng.</p>
+                <p><strong>3. Mục đích sử dụng:</strong> Danh sách phục vụ mục đích tham khảo và lưu trữ cá nhân. Khuyến khích người dùng ủng hộ bản quyền chính thức khi có điều kiện.</p>
+                <p><strong>4. Yêu cầu gỡ bỏ (DMCA):</strong> Nếu bạn là chủ sở hữu bản quyền hoặc đại diện hợp pháp và thấy liên kết ảnh hưởng đến quyền lợi của mình, vui lòng liên hệ email quản trị để được kiểm tra và xử lý.</p>
+                <p class="shelf-modal__contact">
+                    Email liên hệ bản quyền: <strong>lamhungbook@gmail.com</strong>
+                </p>
+            </div>
+            <div class="shelf-modal__footer">
+                <button type="button" id="acceptDisclaimerBtn" class="shelf-modal__btn">Tôi đã hiểu</button>
+            </div>
         </div>
     </div>
 
